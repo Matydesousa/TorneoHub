@@ -134,10 +134,17 @@ class PublicationController extends Controller
             ? ['video/mp4', 'video/webm']
             : ['image/jpeg', 'image/png', 'image/webp'];
 
+        $variant = match ($request->query('variant')) {
+            'feed' => MediaStorageService::IMAGE_VARIANT_FEED,
+            'full' => MediaStorageService::IMAGE_VARIANT_FULL,
+            default => null,
+        };
+
         return $this->mediaStorage->inlineResponse(
             $publicationMedia->path,
             $allowedMimeTypes,
-            $publicationMedia->type !== 'video' && $requireAuth
+            $publicationMedia->type !== 'video' && $requireAuth,
+            $publicationMedia->type === 'video' ? null : $variant
         );
     }
 }

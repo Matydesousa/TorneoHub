@@ -91,7 +91,8 @@ class TeamController extends Controller
         return $this->mediaStorage->inlineResponse(
             $participant->photo_path,
             ['image/jpeg', 'image/png', 'image/webp'],
-            $requireAuth
+            $requireAuth,
+            MediaStorageService::IMAGE_VARIANT_PROFILE
         );
     }
 

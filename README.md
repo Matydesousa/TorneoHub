@@ -62,7 +62,8 @@ Ingresando como **Administrador** (ícono de engranaje en la cabecera):
 
 ## Almacenamiento multimedia
 
-Por defecto utiliza el disco local (`MEDIA_DISK=local` en `.env`), manteniendo las fotos, publicaciones y documentos privados dentro de `storage/app/private`. Opcionalmente soporta Cloudinary configurando `MEDIA_DISK=cloudinary` y las variables `CLOUDINARY_*`.
+- **`MEDIA_DISK=local` (por defecto)**: guarda fotos, videos de publicaciones y documentos privados en el disco local privado (`storage/app/private`). Es la opción recomendada para servidores propios, VPS con disco persistente o redes locales, sin depender de cuentas externas.
+- **`MEDIA_DISK=cloudinary`**: recomendado para despliegues en la nube con sistema de archivos efímero (Render, Railway, etc.), configurando `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` en `.env`. Incluye optimización automática de imágenes y videos, entrega de variantes por tamaño, eliminación remota al borrar recursos y descarga privada mediante URLs firmadas (`authenticated`).
 
 ## Pruebas automatizadas
 

@@ -74,7 +74,7 @@ class RosterValidationService
         }
 
         if ($rules['require_photo']) {
-            $missingPhotos = $participants->filter(fn (Participant $participant): bool => ! $this->mediaStorage->exists($participant->photo_path))->count();
+            $missingPhotos = $participants->filter(fn (Participant $participant): bool => ! $this->mediaStorage->hasReference($participant->photo_path))->count();
             if ($missingPhotos > 0) {
                 $errors[] = $missingPhotos.' participante(s) sin foto de perfil cargada.';
             }
@@ -83,7 +83,7 @@ class RosterValidationService
         $requireDocument = $rules['require_document'] || GlobalSetting::requireParticipantDocument();
         $documentLabel = GlobalSetting::participantDocumentLabel();
         if ($requireDocument) {
-            $missingDocs = $participants->filter(fn (Participant $participant): bool => ! $this->mediaStorage->exists($participant->document_path))->count();
+            $missingDocs = $participants->filter(fn (Participant $participant): bool => ! $this->mediaStorage->hasReference($participant->document_path))->count();
             if ($missingDocs > 0) {
                 $errors[] = $missingDocs.' participante(s) sin '.$documentLabel.' adjunto.';
             }
