@@ -8,13 +8,14 @@ use App\Models\GlobalSetting;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\StandingCalculatorService;
+use App\Services\ThemeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    public function index(): View
+    public function index(ThemeService $themes): View
     {
         $teams = Team::orderBy('sort_order')->orderBy('id')->withCount('rosters')->get();
         $disciplines = Discipline::orderBy('sort_order')->orderBy('id')->withCount(['rosters', 'matches', 'timedRecords'])->get();
@@ -35,7 +36,37 @@ class SettingsController extends Controller
             'publication_videos_paused' => GlobalSetting::publicationVideosPaused(),
         ];
 
-        return view('admin.settings.index', compact('teams', 'disciplines', 'users', 'settings'));
+        $theme = $themes->current();
+        $themeOptions = $themes->options();
+
+        return view('admin.settings.index', compact('teams', 'disciplines', 'users', 'settings', 'theme', 'themeOptions'));
+    }
+
+    public function updateAppearance(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'theme_preset' => ['required', 'in:emerald,cobalt,crimson,violet,slate,custom'],
+            'theme_primary_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'theme_accent_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'theme_header_style' => ['required', 'in:glass,solid,minimal'],
+            'theme_hero_style' => ['required', 'in:split,banner,compact'],
+            'theme_card_radius' => ['required', 'in:rounded,sharp,pill'],
+            'theme_surface_style' => ['required', 'in:clean,warm,contrast'],
+        ]);
+
+        GlobalSetting::set('theme_preset', $validated['theme_preset']);
+        if (! empty($validated['theme_primary_color'])) {
+            GlobalSetting::set('theme_primary_color', strtolower($validated['theme_primary_color']));
+        }
+        if (! empty($validated['theme_accent_color'])) {
+            GlobalSetting::set('theme_accent_color', strtolower($validated['theme_accent_color']));
+        }
+        GlobalSetting::set('theme_header_style', $validated['theme_header_style']);
+        GlobalSetting::set('theme_hero_style', $validated['theme_hero_style']);
+        GlobalSetting::set('theme_card_radius', $validated['theme_card_radius']);
+        GlobalSetting::set('theme_surface_style', $validated['theme_surface_style']);
+
+        return back()->with('success', 'Apariencia y colores del sitio actualizados.');
     }
 
     public function updateSettings(Request $request, StandingCalculatorService $standings): RedirectResponse

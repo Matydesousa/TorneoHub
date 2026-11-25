@@ -27,6 +27,13 @@ class DatabaseSeeder extends Seeder
             'require_participant_document' => '0',
             'participant_document_label' => 'Apto médico',
             'publication_videos_paused' => '0',
+            'theme_preset' => 'emerald',
+            'theme_primary_color' => '#059669',
+            'theme_accent_color' => '#f59e0b',
+            'theme_header_style' => 'glass',
+            'theme_hero_style' => 'split',
+            'theme_card_radius' => 'rounded',
+            'theme_surface_style' => 'clean',
         ];
 
         foreach ($defaults as $key => $value) {

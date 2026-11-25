@@ -1,5 +1,5 @@
-<section class="rounded-xl border border-slate-200 bg-white p-5">
-    <h2 class="text-lg font-bold text-brand-950">Disciplinas y reglas</h2>
+<section class="th-card border border-slate-200/80 bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-extrabold text-slate-900">Disciplinas y reglas</h2>
     <p class="mt-1 text-xs text-slate-500">Cada disciplina define su modalidad de puntuación, cupos de titulares/suplentes, requisitos de género y roles obligatorios.</p>
 
     <details class="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">

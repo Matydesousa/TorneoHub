@@ -1,5 +1,5 @@
-<section class="rounded-xl border border-slate-200 bg-white p-5">
-    <h2 class="text-lg font-bold text-brand-950">Usuarios del sistema</h2>
+<section class="th-card border border-slate-200/80 bg-white p-6 shadow-sm">
+    <h2 class="text-lg font-extrabold text-slate-900">Usuarios del sistema</h2>
     <p class="mt-1 text-xs text-slate-500">Administrá cuentas de delegados de equipo, mesa de control y administradores.</p>
 
     <details class="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3">

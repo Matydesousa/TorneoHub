@@ -24,6 +24,7 @@ class SystemAuditRecorder
         'matches.destroy' => 'Eliminó un encuentro',
         'timed-records.save' => 'Registró tiempo de prueba cronometrada',
         'admin.settings.update' => 'Actualizó configuración general',
+        'admin.appearance.update' => 'Actualizó la apariencia y estilo del torneo',
         'admin.teams.store' => 'Creó un equipo',
         'admin.teams.update' => 'Editó un equipo',
         'admin.teams.destroy' => 'Eliminó un equipo',

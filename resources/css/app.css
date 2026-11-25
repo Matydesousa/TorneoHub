@@ -2,6 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+    --brand-50: 238 248 244;
+    --brand-100: 218 239 233;
+    --brand-200: 180 224 210;
+    --brand-300: 130 203 180;
+    --brand-400: 68 176 143;
+    --brand-500: 30 161 120;
+    --brand-600: 5 150 105;
+    --brand-700: 6 129 93;
+    --brand-800: 7 110 83;
+    --brand-900: 8 90 72;
+    --brand-950: 9 68 59;
+    --accent-100: 254 240 214;
+    --accent-400: 247 177 59;
+    --accent-500: 245 158 11;
+    --accent-700: 194 128 17;
+    --accent-900: 134 93 26;
+    --th-radius: 1rem;
+    --th-surface: #f6f8fb;
+}
+
 [x-cloak] {
     display: none !important;
 }
@@ -10,8 +31,22 @@
     overflow-wrap: anywhere;
 }
 
+.th-surface {
+    background-color: var(--th-surface);
+    background-image: radial-gradient(circle at 12% 0%, rgb(var(--brand-500) / 0.08), transparent 42%),
+        radial-gradient(circle at 92% 8%, rgb(var(--accent-500) / 0.06), transparent 38%);
+}
+
+.th-card {
+    border-radius: var(--th-radius);
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
 @media (max-width: 639px), (pointer: coarse) {
-    .portal-page :is(input, select, textarea):not([type='hidden'], [type='checkbox'], [type='radio'], [type='file'], [type='submit'], [type='button'], [type='reset']) {
+    .portal-page :is(input, select, textarea):not([type='hidden'], [type='checkbox'], [type='radio'], [type='file'], [type='submit'], [type='button'], [type='reset'], [type='color']) {
         min-width: 0;
         max-width: 100%;
         min-height: 2.75rem;
@@ -27,136 +62,44 @@
     [role='button']:not([aria-disabled='true']),
     a[class*='rounded'][class*='px-'][class*='py-'] {
         cursor: pointer;
-        min-height: 2.75rem;
         transition-duration: 150ms;
-        transition-property: color, background-color, border-color, box-shadow, filter, transform;
-        transition-timing-function: ease-out;
+        transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     summary {
-        border-radius: 0.5rem;
+        border-radius: 0.625rem;
         cursor: pointer;
-        min-height: 2.75rem;
-        padding-block: 0.625rem;
+        padding-block: 0.45rem;
         transition-duration: 150ms;
-        transition-property: color, background-color, box-shadow, filter;
-        transition-timing-function: ease-out;
-    }
-
-    @media (hover: hover) and (pointer: fine) {
-        button:not(:disabled):hover,
-        input[type='submit']:not(:disabled):hover,
-        input[type='button']:not(:disabled):hover,
-        input[type='reset']:not(:disabled):hover,
-        [role='button']:not([aria-disabled='true']):hover,
-        a[class*='rounded'][class*='px-'][class*='py-']:not(.portal-tab):hover {
-            box-shadow: 0 0 0 2px rgb(251 191 36 / 45%), 0 4px 10px rgb(25 34 68 / 18%);
-            filter: brightness(0.92) saturate(1.08);
-        }
-
-        .portal-tab:hover {
-            box-shadow: inset 0 -3px 0 rgb(251 191 36);
-            filter: brightness(0.94) saturate(1.05);
-        }
-
-        summary:hover {
-            background-color: rgb(230 234 248 / 85%);
-            box-shadow: 0 0 0 4px rgb(230 234 248 / 85%);
-            color: rgb(25 34 68);
-        }
-    }
-
-    details[open] > summary {
-        background-color: rgb(243 245 252);
-        box-shadow: 0 0 0 4px rgb(243 245 252);
-        color: rgb(39 54 109);
-    }
-
-    summary:focus-visible {
-        outline: 2px solid rgb(50 74 163);
-        outline-offset: 4px;
-    }
-
-    button:not(:disabled),
-    input[type='submit']:not(:disabled),
-    input[type='button']:not(:disabled),
-    input[type='reset']:not(:disabled),
-    [role='button']:not([aria-disabled='true']) {
-        min-height: 2.75rem;
-        min-width: 2.75rem;
+        transition-property: color, background-color;
     }
 
     button:focus-visible,
-    input[type='submit']:focus-visible,
-    input[type='button']:focus-visible,
-    input[type='reset']:focus-visible,
-    [role='button']:focus-visible,
-    a[class*='rounded'][class*='px-'][class*='py-']:focus-visible {
-        outline: 2px solid rgb(50 74 163);
-        outline-offset: 3px;
+    a:focus-visible,
+    summary:focus-visible {
+        outline: 2px solid rgb(var(--brand-600));
+        outline-offset: 2px;
     }
 
     input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']):not([type='reset']):focus-visible,
     select:focus-visible,
     textarea:focus-visible {
-        border-color: rgb(50 74 163);
-        outline: 2px solid rgb(50 74 163 / 35%);
+        border-color: rgb(var(--brand-600));
+        outline: 2px solid rgb(var(--brand-600) / 0.25);
         outline-offset: 1px;
     }
 
-    summary:active {
-        background-color: rgb(200 210 240);
-        box-shadow: 0 0 0 4px rgb(200 210 240);
-        filter: brightness(0.94);
-    }
-
-    button:not(:disabled):active,
-    input[type='submit']:not(:disabled):active,
-    input[type='button']:not(:disabled):active,
-    input[type='reset']:not(:disabled):active,
-    [role='button']:not([aria-disabled='true']):active,
-    a[class*='rounded'][class*='px-'][class*='py-']:not(.portal-tab):active {
-        box-shadow: 0 0 0 2px rgb(251 191 36 / 65%);
-        filter: brightness(0.84) saturate(1.1);
-        transform: scale(0.98);
-    }
-
-    .portal-tab:active {
-        box-shadow: inset 0 -3px 0 rgb(251 191 36);
-        filter: brightness(0.86) saturate(1.08);
-    }
-
-    .portal-tab:focus-visible {
-        box-shadow: inset 0 0 0 2px rgb(252 211 77), inset 0 -3px 0 rgb(251 191 36);
-        outline: none;
-    }
-
     button:disabled,
-    input[type='submit']:disabled,
-    input[type='button']:disabled,
-    input[type='reset']:disabled,
-    [role='button'][aria-disabled='true'] {
+    input[type='submit']:disabled {
         cursor: not-allowed;
     }
 
     @media (prefers-reduced-motion: reduce) {
         button,
-        input[type='submit'],
-        input[type='button'],
-        input[type='reset'],
-        [role='button'],
-        a[class*='rounded'][class*='px-'][class*='py-'],
+        a,
         summary {
             transition-duration: 0ms;
-        }
-
-        button:active,
-        input[type='submit']:active,
-        input[type='button']:active,
-        input[type='reset']:active,
-        [role='button']:active,
-        a[class*='rounded'][class*='px-'][class*='py-']:active {
-            transform: none;
         }
     }
 }

@@ -55,9 +55,10 @@ Después de ejecutar `php artisan migrate --seed`:
 
 Ingresando como **Administrador** (ícono de engranaje en la cabecera):
 
-1. Editá título, subtítulo, organización, descripción, escala de puntos generales (ej. `100, 75, 50, 25, 10`), fecha límite de inscripción y privacidad de imágenes.
-2. Creá o editá los equipos participantes y sus cuentas de delegado.
-3. Definí tus disciplinas con modalidad de puntuación y reglas de plantel a medida.
+1. Personalizá la **Apariencia** (paletas predeterminadas o color principal y de acento propios, estilo de barra superior, portada, bordes de tarjetas y fondo).
+2. Editá título, subtítulo, organización, descripción, escala de puntos generales (ej. `100, 75, 50, 25, 10`), fecha límite de inscripción y privacidad de imágenes.
+3. Creá o editá los equipos participantes (con color propio y cuenta de delegado).
+4. Definí tus disciplinas con modalidad de puntuación y reglas de plantel a medida.
 
 ## Almacenamiento multimedia
 

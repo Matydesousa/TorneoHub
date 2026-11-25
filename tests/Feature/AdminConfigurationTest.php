@@ -91,4 +91,53 @@ class AdminConfigurationTest extends TestCase
             ->assertRedirectToRoute('admin.settings.index');
         $this->assertAuthenticatedAs($admin);
     }
+
+    public function test_admin_can_customize_theme_preset_custom_colors_and_layout_styles(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $organizer = User::factory()->create(['role' => 'organizer']);
+
+        $this->actingAs($organizer)->post(route('admin.appearance.update'), [
+            'theme_preset' => 'crimson',
+            'theme_header_style' => 'solid',
+            'theme_hero_style' => 'banner',
+            'theme_card_radius' => 'pill',
+            'theme_surface_style' => 'warm',
+        ])->assertForbidden();
+
+        $this->actingAs($admin)->post(route('admin.appearance.update'), [
+            'theme_preset' => 'crimson',
+            'theme_header_style' => 'solid',
+            'theme_hero_style' => 'banner',
+            'theme_card_radius' => 'pill',
+            'theme_surface_style' => 'warm',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertSame('crimson', GlobalSetting::themePreset());
+        $this->assertSame('solid', GlobalSetting::themeHeaderStyle());
+        $this->assertSame('banner', GlobalSetting::themeHeroStyle());
+        $this->assertSame('pill', GlobalSetting::themeCardRadius());
+        $this->assertSame('warm', GlobalSetting::themeSurfaceStyle());
+
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee('--brand-600: 225 29 72;', false)
+            ->assertSee('--th-radius: 1.5rem;', false);
+
+        $this->actingAs($admin)->post(route('admin.appearance.update'), [
+            'theme_preset' => 'custom',
+            'theme_primary_color' => '#112233',
+            'theme_accent_color' => '#ff8800',
+            'theme_header_style' => 'minimal',
+            'theme_hero_style' => 'compact',
+            'theme_card_radius' => 'sharp',
+            'theme_surface_style' => 'contrast',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee('--brand-600: 17 34 51;', false)
+            ->assertSee('--accent-500: 255 136 0;', false)
+            ->assertSee('--th-radius: 0.5rem;', false);
+    }
 }

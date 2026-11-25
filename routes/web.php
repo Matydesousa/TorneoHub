@@ -50,6 +50,7 @@ Route::middleware(['auth', 'role:organizer,admin'])->group(function (): void {
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->as('admin.')->group(function (): void {
     Route::get('/configuracion', [SettingsController::class, 'index'])->name('settings.index');
     Route::post('/configuracion', [SettingsController::class, 'updateSettings'])->name('settings.update');
+    Route::post('/apariencia', [SettingsController::class, 'updateAppearance'])->name('appearance.update');
 
     Route::post('/equipos', [TeamAdminController::class, 'store'])->name('teams.store');
     Route::put('/equipos/{team}', [TeamAdminController::class, 'update'])->name('teams.update');

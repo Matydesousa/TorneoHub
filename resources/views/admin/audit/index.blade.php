@@ -1,26 +1,26 @@
 @extends('layouts.public')
 @section('title', 'Auditoría · '.\App\Models\GlobalSetting::tournamentTitle())
 @section('content')
-<a href="{{ route('admin.settings.index') }}" class="text-sm font-semibold text-brand-800 hover:underline">← Volver a Configuración</a>
-<h1 class="mt-3 text-2xl font-bold text-brand-950">Auditoría del sistema</h1>
+<a href="{{ route('admin.settings.index') }}" class="text-xs font-semibold text-brand-700 hover:underline">← Volver a Configuración</a>
+<h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">Auditoría del sistema</h1>
 <p class="mt-1 text-sm text-slate-500">Registro de acciones realizadas por cuentas autenticadas.</p>
 
-<form method="GET" action="{{ route('admin.audit.index') }}" class="mt-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-5">
-    <input type="text" name="q" value="{{ request('q') }}" placeholder="Buscar acción o usuario..." class="rounded-lg border-slate-300 text-sm sm:col-span-2">
-    <select name="role" class="rounded-lg border-slate-300 text-sm">
+<form method="GET" action="{{ route('admin.audit.index') }}" class="th-card mt-5 grid gap-3 border border-slate-200/80 bg-white p-4 shadow-sm sm:grid-cols-5">
+    <input type="text" name="q" value="{{ request('q') }}" placeholder="Buscar acción o usuario..." class="rounded-xl border-slate-300 text-sm sm:col-span-2">
+    <select name="role" class="rounded-xl border-slate-300 text-sm">
         <option value="">Todos los roles</option>
         <option value="admin" @selected(request('role') === 'admin')>Administrador</option>
         <option value="organizer" @selected(request('role') === 'organizer')>Mesa de control</option>
         <option value="team_manager" @selected(request('role') === 'team_manager')>Delegado de equipo</option>
     </select>
-    <input type="date" name="from" value="{{ request('from') }}" class="rounded-lg border-slate-300 text-sm">
+    <input type="date" name="from" value="{{ request('from') }}" class="rounded-xl border-slate-300 text-sm">
     <div class="flex gap-2">
-        <input type="date" name="to" value="{{ request('to') }}" class="min-w-0 flex-1 rounded-lg border-slate-300 text-sm">
-        <button class="rounded-lg bg-brand-800 px-4 py-2 text-xs font-semibold text-white">Filtrar</button>
+        <input type="date" name="to" value="{{ request('to') }}" class="min-w-0 flex-1 rounded-xl border-slate-300 text-sm">
+        <button class="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700">Filtrar</button>
     </div>
 </form>
 
-<div class="mt-5 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+<div class="th-card mt-5 overflow-x-auto border border-slate-200/80 bg-white shadow-sm">
     <table class="w-full text-left text-sm">
         <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
             <tr>

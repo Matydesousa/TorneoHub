@@ -113,4 +113,39 @@ class GlobalSetting extends Model
 
         return static::generalPointsScheme()[$place - 1] ?? 0;
     }
+
+    public static function themePreset(): string
+    {
+        return static::get('theme_preset', 'emerald') ?: 'emerald';
+    }
+
+    public static function themePrimaryColor(): string
+    {
+        return static::get('theme_primary_color', '#059669') ?: '#059669';
+    }
+
+    public static function themeAccentColor(): string
+    {
+        return static::get('theme_accent_color', '#f59e0b') ?: '#f59e0b';
+    }
+
+    public static function themeHeaderStyle(): string
+    {
+        return static::get('theme_header_style', 'glass') ?: 'glass';
+    }
+
+    public static function themeHeroStyle(): string
+    {
+        return static::get('theme_hero_style', 'split') ?: 'split';
+    }
+
+    public static function themeCardRadius(): string
+    {
+        return static::get('theme_card_radius', 'rounded') ?: 'rounded';
+    }
+
+    public static function themeSurfaceStyle(): string
+    {
+        return static::get('theme_surface_style', 'clean') ?: 'clean';
+    }
 }
