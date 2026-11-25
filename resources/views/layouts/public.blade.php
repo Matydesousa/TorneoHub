@@ -101,7 +101,7 @@
         @if(session('success'))
             <div role="status" class="mb-6 rounded-lg border border-brand-200 bg-brand-50 p-4 text-sm font-medium text-brand-900">{{ session('success') }}</div>
         @endif
-        @if($errors->any())
+        @if(isset($errors) && $errors->any())
             <div role="alert" class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
                 <p class="font-semibold">Por favor revisá los siguientes puntos:</p>
                 <ul class="mt-2 list-disc space-y-1 pl-5">

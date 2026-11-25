@@ -54,4 +54,21 @@ class PublicPortalTest extends TestCase
         $this->get(route('participants.document', $participant))->assertRedirectToRoute('login');
         $this->actingAs($otherManager)->get(route('participants.document', $participant))->assertForbidden();
     }
+
+    public function test_login_page_renders_and_authenticates_seeded_admin(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Iniciar sesión')
+            ->assertSee('Correo electrónico');
+
+        $this->post(route('login.store'), [
+            'email' => 'admin@torneohub.local',
+            'password' => 'admin12345',
+        ])->assertRedirect();
+
+        $this->assertAuthenticated();
+    }
 }
