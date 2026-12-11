@@ -112,4 +112,63 @@ class RosterEnrollmentTest extends TestCase
 
         $this->assertSame('rejected', $participant->fresh()->document_status);
     }
+
+    public function test_optional_age_and_category_rules_are_enforced_when_configured(): void
+    {
+        [$team] = Team::factory()->count(1)->create();
+        $manager = User::factory()->create(['role' => 'team_manager', 'team_id' => $team->id]);
+
+        $discipline = Discipline::factory()->create([
+            'name' => 'Categorías Mixtas',
+            'slug' => 'categorias-mixtas',
+            'roster_rules' => [
+                'min_starters' => 2,
+                'max_starters' => 4,
+                'min_substitutes' => 0,
+                'max_substitutes' => 2,
+                'min_age' => 16,
+                'max_age' => 21,
+                'allowed_categories' => ['Juveniles', 'Mayores'],
+                'category_quotas' => [
+                    ['category' => 'Juveniles', 'min' => 1, 'max' => null],
+                    ['category' => 'Mayores', 'min' => null, 'max' => 1],
+                ],
+            ],
+        ]);
+
+        // Out-of-range age and invalid category
+        $this->actingAs($manager)->post(route('rosters.enroll', [$team, $discipline]), [
+            'first_name' => 'Lucas',
+            'last_name' => 'Díaz',
+            'birth_date' => now()->subYears(25)->format('Y-m-d'),
+            'category' => 'Senior',
+            'is_starter' => 1,
+        ])->assertRedirect();
+
+        $this->post(route('rosters.validate', [$team, $discipline]))
+            ->assertSessionHasErrors('roster');
+
+        // Replace with valid Juveniles & Mayores within age range
+        $team->rosters()->delete();
+
+        $this->post(route('rosters.enroll', [$team, $discipline]), [
+            'first_name' => 'Sofía',
+            'last_name' => 'Paz',
+            'birth_date' => now()->subYears(18)->format('Y-m-d'),
+            'category' => 'Juveniles',
+            'is_starter' => 1,
+        ])->assertRedirect();
+
+        $this->post(route('rosters.enroll', [$team, $discipline]), [
+            'first_name' => 'Mateo',
+            'last_name' => 'Ríos',
+            'birth_date' => now()->subYears(20)->format('Y-m-d'),
+            'category' => 'Mayores',
+            'is_starter' => 1,
+        ])->assertRedirect();
+
+        $this->post(route('rosters.validate', [$team, $discipline]))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+    }
 }

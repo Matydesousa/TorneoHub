@@ -34,6 +34,13 @@ class SettingsController extends Controller
             'require_participant_document' => GlobalSetting::requireParticipantDocument(),
             'participant_document_label' => GlobalSetting::participantDocumentLabel(),
             'publication_videos_paused' => GlobalSetting::publicationVideosPaused(),
+            'team_label_singular' => GlobalSetting::teamLabelSingular(),
+            'team_label_plural' => GlobalSetting::teamLabelPlural(),
+            'tournament_location' => GlobalSetting::tournamentLocation(),
+            'tournament_rules_summary' => GlobalSetting::tournamentRulesSummary(),
+            'show_publications' => GlobalSetting::showPublications(),
+            'allow_team_publications' => GlobalSetting::allowTeamPublications(),
+            'show_general_standings' => GlobalSetting::showGeneralStandings(),
         ];
 
         $theme = $themes->current();
@@ -45,13 +52,17 @@ class SettingsController extends Controller
     public function updateAppearance(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'theme_preset' => ['required', 'in:emerald,cobalt,crimson,violet,slate,custom'],
+            'theme_preset' => ['required', 'in:ocean,emerald,cobalt,crimson,violet,slate,custom'],
             'theme_primary_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'theme_accent_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'theme_header_style' => ['required', 'in:glass,solid,minimal'],
             'theme_hero_style' => ['required', 'in:split,banner,compact'],
             'theme_card_radius' => ['required', 'in:rounded,sharp,pill'],
             'theme_surface_style' => ['required', 'in:clean,warm,contrast'],
+            'theme_logo_icon' => ['nullable', 'in:'.implode(',', array_keys(ThemeService::LOGO_ICONS))],
+            'theme_logo_bg_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'theme_logo_fg_color' => ['nullable', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'theme_logo_custom_colors' => ['nullable', 'boolean'],
         ]);
 
         GlobalSetting::set('theme_preset', $validated['theme_preset']);
@@ -65,6 +76,31 @@ class SettingsController extends Controller
         GlobalSetting::set('theme_hero_style', $validated['theme_hero_style']);
         GlobalSetting::set('theme_card_radius', $validated['theme_card_radius']);
         GlobalSetting::set('theme_surface_style', $validated['theme_surface_style']);
+
+        if (! empty($validated['theme_logo_icon'])) {
+            GlobalSetting::set('theme_logo_icon', $validated['theme_logo_icon']);
+        }
+
+        if ($request->has('theme_logo_custom_colors')) {
+            if ($request->boolean('theme_logo_custom_colors')) {
+                if (! empty($validated['theme_logo_bg_color'])) {
+                    GlobalSetting::set('theme_logo_bg_color', strtolower($validated['theme_logo_bg_color']));
+                }
+                if (! empty($validated['theme_logo_fg_color'])) {
+                    GlobalSetting::set('theme_logo_fg_color', strtolower($validated['theme_logo_fg_color']));
+                }
+            } else {
+                GlobalSetting::set('theme_logo_bg_color', null);
+                GlobalSetting::set('theme_logo_fg_color', null);
+            }
+        } else {
+            if (! empty($validated['theme_logo_bg_color'])) {
+                GlobalSetting::set('theme_logo_bg_color', strtolower($validated['theme_logo_bg_color']));
+            }
+            if (! empty($validated['theme_logo_fg_color'])) {
+                GlobalSetting::set('theme_logo_fg_color', strtolower($validated['theme_logo_fg_color']));
+            }
+        }
 
         return back()->with('success', 'Apariencia y colores del sitio actualizados.');
     }
@@ -84,6 +120,13 @@ class SettingsController extends Controller
             'require_auth_for_images' => ['nullable', 'boolean'],
             'require_participant_document' => ['nullable', 'boolean'],
             'publication_videos_paused' => ['nullable', 'boolean'],
+            'team_label_singular' => ['nullable', 'string', 'max:40'],
+            'team_label_plural' => ['nullable', 'string', 'max:40'],
+            'tournament_location' => ['nullable', 'string', 'max:160'],
+            'tournament_rules_summary' => ['nullable', 'string', 'max:3000'],
+            'show_publications' => ['nullable', 'boolean'],
+            'allow_team_publications' => ['nullable', 'boolean'],
+            'show_general_standings' => ['nullable', 'boolean'],
         ]);
 
         $pointsList = collect(explode(',', $validated['general_points_scheme']))
@@ -112,6 +155,28 @@ class SettingsController extends Controller
         GlobalSetting::set('require_auth_for_images', $request->boolean('require_auth_for_images') ? '1' : '0');
         GlobalSetting::set('require_participant_document', $request->boolean('require_participant_document') ? '1' : '0');
         GlobalSetting::set('publication_videos_paused', $request->boolean('publication_videos_paused') ? '1' : '0');
+
+        if (filled($validated['team_label_singular'] ?? null)) {
+            GlobalSetting::set('team_label_singular', trim((string) $validated['team_label_singular']));
+        }
+        if (filled($validated['team_label_plural'] ?? null)) {
+            GlobalSetting::set('team_label_plural', trim((string) $validated['team_label_plural']));
+        }
+        if ($request->has('tournament_location')) {
+            GlobalSetting::set('tournament_location', trim((string) ($validated['tournament_location'] ?? '')));
+        }
+        if ($request->has('tournament_rules_summary')) {
+            GlobalSetting::set('tournament_rules_summary', trim((string) ($validated['tournament_rules_summary'] ?? '')));
+        }
+        if ($request->has('show_publications')) {
+            GlobalSetting::set('show_publications', $request->boolean('show_publications') ? '1' : '0');
+        }
+        if ($request->has('allow_team_publications')) {
+            GlobalSetting::set('allow_team_publications', $request->boolean('allow_team_publications') ? '1' : '0');
+        }
+        if ($request->has('show_general_standings')) {
+            GlobalSetting::set('show_general_standings', $request->boolean('show_general_standings') ? '1' : '0');
+        }
 
         if ($previousScheme !== $normalizedScheme) {
             $standings->refreshAllPointsForNewScheme();

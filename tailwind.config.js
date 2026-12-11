@@ -26,7 +26,10 @@ export default {
                     950: 'rgb(var(--brand-950) / <alpha-value>)',
                 },
                 accent: {
+                    50: 'rgb(var(--accent-50) / <alpha-value>)',
                     100: 'rgb(var(--accent-100) / <alpha-value>)',
+                    200: 'rgb(var(--accent-200) / <alpha-value>)',
+                    300: 'rgb(var(--accent-300) / <alpha-value>)',
                     400: 'rgb(var(--accent-400) / <alpha-value>)',
                     500: 'rgb(var(--accent-500) / <alpha-value>)',
                     700: 'rgb(var(--accent-700) / <alpha-value>)',
@@ -34,7 +37,8 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'Inter', ...defaultTheme.fontFamily.sans],
+                sans: ['Figtree', 'Inter', ...defaultTheme.fontFamily.sans],
+                display: ['"Plus Jakarta Sans"', 'Figtree', ...defaultTheme.fontFamily.sans],
             },
         },
     },

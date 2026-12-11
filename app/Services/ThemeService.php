@@ -8,6 +8,12 @@ class ThemeService
 {
     /** @var array<string, array{label: string, description: string, primary: string, accent: string}> */
     public const PRESETS = [
+        'ocean' => [
+            'label' => 'Océano Deportivo',
+            'description' => 'Teal deportivo cálido con acento coral (estilo base)',
+            'primary' => '#0f766e',
+            'accent' => '#f97316',
+        ],
         'emerald' => [
             'label' => 'Estadio Esmeralda',
             'description' => 'Verde deportivo limpio con acento ámbar',
@@ -42,15 +48,15 @@ class ThemeService
 
     /** @var array<string, string> */
     public const HEADER_STYLES = [
+        'solid' => 'Portal clásico en dos niveles',
         'glass' => 'Barra clara flotante',
-        'solid' => 'Barra de color sólido',
         'minimal' => 'Barra editorial minimalista',
     ];
 
     /** @var array<string, string> */
     public const HERO_STYLES = [
+        'banner' => 'Portada destacada con resumen',
         'split' => 'Portada moderna con métricas',
-        'banner' => 'Banner degradado completo',
         'compact' => 'Encabezado compacto',
     ];
 
@@ -68,12 +74,25 @@ class ThemeService
         'contrast' => 'Gris pizarra suave',
     ];
 
+    /** @var array<string, string> */
+    public const LOGO_ICONS = [
+        'trophy' => 'Copa',
+        'shield' => 'Escudo',
+        'medal' => 'Medalla',
+        'ball' => 'Pelota',
+        'flame' => 'Antorcha',
+        'star' => 'Estrella',
+        'crown' => 'Corona',
+        'flag' => 'Bandera',
+        'initials' => 'Iniciales',
+    ];
+
     /** @return array<string, mixed> */
     public function current(): array
     {
         $preset = GlobalSetting::themePreset();
         if ($preset !== 'custom' && ! array_key_exists($preset, self::PRESETS)) {
-            $preset = 'emerald';
+            $preset = 'ocean';
         }
 
         $primaryHex = $preset === 'custom'
@@ -86,12 +105,12 @@ class ThemeService
 
         $headerStyle = GlobalSetting::themeHeaderStyle();
         if (! array_key_exists($headerStyle, self::HEADER_STYLES)) {
-            $headerStyle = 'glass';
+            $headerStyle = 'solid';
         }
 
         $heroStyle = GlobalSetting::themeHeroStyle();
         if (! array_key_exists($heroStyle, self::HERO_STYLES)) {
-            $heroStyle = 'split';
+            $heroStyle = 'banner';
         }
 
         $cardRadius = GlobalSetting::themeCardRadius();
@@ -107,14 +126,22 @@ class ThemeService
         $radiusCss = match ($cardRadius) {
             'sharp' => '0.5rem',
             'pill' => '1.5rem',
-            default => '1rem',
+            default => '0.875rem',
         };
 
         $surfaceHex = match ($surfaceStyle) {
             'warm' => '#faf8f5',
             'contrast' => '#eef2f6',
-            default => '#f6f8fb',
+            default => '#f7f9f9',
         };
+
+        $logoIcon = GlobalSetting::themeLogoIcon();
+        if (! array_key_exists($logoIcon, self::LOGO_ICONS)) {
+            $logoIcon = 'trophy';
+        }
+
+        $logoBgColor = GlobalSetting::themeLogoBgColor();
+        $logoFgColor = GlobalSetting::themeLogoFgColor();
 
         return [
             'preset' => $preset,
@@ -124,6 +151,11 @@ class ThemeService
             'hero_style' => $heroStyle,
             'card_radius' => $cardRadius,
             'surface_style' => $surfaceStyle,
+            'logo_icon' => $logoIcon,
+            'logo_bg_color' => $logoBgColor,
+            'logo_fg_color' => $logoFgColor,
+            'logo_bg_effective' => $logoBgColor ?: $primaryHex,
+            'logo_fg_effective' => $logoFgColor ?: $accentHex,
             'radius_css' => $radiusCss,
             'surface_hex' => $surfaceHex,
             'brand_scale' => $this->buildBrandScale($primaryHex),
@@ -158,6 +190,7 @@ class ThemeService
             'heroStyles' => self::HERO_STYLES,
             'cardRadii' => self::CARD_RADII,
             'surfaceStyles' => self::SURFACE_STYLES,
+            'logoIcons' => self::LOGO_ICONS,
         ];
     }
 
@@ -191,7 +224,10 @@ class ThemeService
         $dark = [15, 23, 42];
 
         return [
+            50 => $this->mix($base, $white, 0.92),
             100 => $this->mix($base, $white, 0.84),
+            200 => $this->mix($base, $white, 0.65),
+            300 => $this->mix($base, $white, 0.42),
             400 => $this->mix($base, $white, 0.20),
             500 => $this->formatRgb($base),
             700 => $this->mix($base, $dark, 0.22),
@@ -204,7 +240,7 @@ class ThemeService
     {
         $clean = ltrim($hex, '#');
         if (! preg_match('/^[0-9A-Fa-f]{6}$/', $clean)) {
-            return [5, 150, 105];
+            return [15, 118, 110];
         }
 
         return [

@@ -2,8 +2,8 @@
 @section('title', 'Fixture · '.\App\Models\GlobalSetting::tournamentTitle())
 @section('content')
 <div>
-    <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Fixture y resultados</h1>
-    <p class="mt-1 text-sm text-slate-500">Consultá horarios, marcadores y la clasificación de cada disciplina.</p>
+    <h1 class="text-2xl font-bold text-brand-950">Fixture</h1>
+    <p class="mt-2 text-sm text-slate-500">Consultá horarios, marcadores y la clasificación de cada disciplina.</p>
 </div>
 
 @if($disciplines->isEmpty())
@@ -17,9 +17,9 @@
                 $isActive = $activeDiscipline && $activeDiscipline->id === $discipline->id;
             @endphp
             <a href="{{ route('public.fixture', ['disciplina' => $discipline->slug]) }}" @if($isActive) aria-current="page" @endif @class([
-                'inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold sm:text-sm',
-                'border-brand-600 bg-brand-600 text-white shadow-sm' => $isActive,
-                'border-slate-200 bg-white text-slate-700 hover:border-brand-400' => ! $isActive,
+                'inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm',
+                'border-brand-800 bg-brand-800 font-semibold text-white' => $isActive,
+                'border-slate-200 bg-white text-slate-600 hover:border-brand-400' => ! $isActive,
             ])>
                 <span class="h-2 w-2 rounded-full {{ $discipline->isClosed() ? ($isActive ? 'bg-white' : 'bg-brand-600') : ($isActive ? 'bg-accent-400' : 'bg-accent-500') }}"></span>
                 <span>{{ $discipline->name }}</span>
@@ -28,17 +28,17 @@
     </nav>
 
     @if($activeDiscipline)
-        <section class="th-card mt-5 border border-slate-200/80 bg-white p-6 shadow-sm">
+        <section class="th-card mt-5 border border-slate-200 bg-white p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                    <h2 class="text-lg font-extrabold text-slate-900">{{ $activeDiscipline->name }}</h2>
+                    <h2 class="text-lg font-bold text-brand-950">{{ $activeDiscipline->name }}</h2>
                     <p class="text-xs text-slate-500">
                         {{ $activeDiscipline->competitionModeLabel() }}
                         @if($activeDiscipline->location) · {{ $activeDiscipline->location }} @endif
                         @if($activeDiscipline->scheduled_at) · {{ $activeDiscipline->scheduled_at->format('d/m/Y H:i') }} @endif
                     </p>
                 </div>
-                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $activeDiscipline->isClosed() ? 'bg-brand-100 text-brand-800' : 'bg-accent-100 text-accent-900' }}">
+                <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $activeDiscipline->isClosed() ? 'bg-brand-50 text-brand-800' : 'bg-accent-50 text-accent-900' }}">
                     {{ $activeDiscipline->isClosed() ? 'Disciplina finalizada' : 'En juego (provisoria)' }}
                 </span>
             </div>
@@ -61,7 +61,7 @@
                             <input type="checkbox" name="replace_unplayed" value="1" class="rounded border-slate-300 text-brand-600">
                             <span>Reemplazar pendientes</span>
                         </label>
-                        <button class="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-700">Generar todos contra todos</button>
+                        <button class="rounded-lg bg-brand-800 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-900">Generar todos contra todos</button>
                     </form>
                 </div>
 
@@ -104,7 +104,7 @@
                             <input type="datetime-local" name="scheduled_at" class="mt-1 w-full rounded-xl border-slate-300 text-sm">
                         </label>
                         <div class="sm:col-span-3">
-                            <button class="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700">Agregar encuentro</button>
+                            <button class="rounded-lg bg-brand-800 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-900">Agregar encuentro</button>
                         </div>
                     </form>
                 </details>

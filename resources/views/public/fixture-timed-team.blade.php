@@ -1,6 +1,6 @@
-<section class="th-card border border-slate-200/80 bg-white p-5 shadow-sm">
+<section class="th-card border border-slate-200 bg-white p-5">
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <a href="{{ route('public.team', $team) }}" class="inline-flex items-center gap-2 font-extrabold text-slate-900 hover:text-brand-700 hover:underline">
+        <a href="{{ route('public.team', $team) }}" class="inline-flex items-center gap-2 font-bold text-brand-950 hover:text-brand-800 hover:underline">
             <span class="h-3 w-3 rounded-full" style="background-color: {{ $team->color ?: '#059669' }}"></span>
             <span>{{ $team->name }} ({{ $team->short_name }})</span>
         </a>
@@ -55,7 +55,7 @@
                 </label>
 
                 <div class="sm:col-span-2">
-                    <button class="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700">Guardar tiempo</button>
+                    <button class="rounded-lg bg-brand-800 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-900">Guardar tiempo</button>
                 </div>
             </form>
         </details>

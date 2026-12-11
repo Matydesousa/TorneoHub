@@ -94,6 +94,12 @@ class AdminConfigurationTest extends TestCase
 
     public function test_admin_can_customize_theme_preset_custom_colors_and_layout_styles(): void
     {
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee('--brand-600: 15 118 110;', false)
+            ->assertSee('--th-radius: 0.875rem;', false)
+            ->assertSee('portal-nav-link', false);
+
         $admin = User::factory()->create(['role' => 'admin']);
         $organizer = User::factory()->create(['role' => 'organizer']);
 
@@ -139,5 +145,83 @@ class AdminConfigurationTest extends TestCase
             ->assertSee('--brand-600: 17 34 51;', false)
             ->assertSee('--accent-500: 255 136 0;', false)
             ->assertSee('--th-radius: 0.5rem;', false);
+    }
+
+    public function test_admin_can_customize_logo_terminology_modules_and_age_category_rules(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $team = Team::factory()->create();
+        $manager = User::factory()->create(['role' => 'team_manager', 'team_id' => $team->id]);
+
+        $this->actingAs($admin)->post(route('admin.appearance.update'), [
+            'theme_preset' => 'ocean',
+            'theme_header_style' => 'solid',
+            'theme_hero_style' => 'banner',
+            'theme_card_radius' => 'rounded',
+            'theme_surface_style' => 'clean',
+            'theme_logo_icon' => 'shield',
+            'theme_logo_custom_colors' => 1,
+            'theme_logo_bg_color' => '#123456',
+            'theme_logo_fg_color' => '#abcdef',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertSame('shield', GlobalSetting::themeLogoIcon());
+        $this->assertSame('#123456', GlobalSetting::themeLogoBgColor());
+        $this->assertSame('#abcdef', GlobalSetting::themeLogoFgColor());
+
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee('background-color: #123456; color: #abcdef;', false);
+
+        $this->actingAs($admin)->post(route('admin.settings.update'), [
+            'tournament_title' => 'Liga Regional',
+            'tournament_subtitle' => 'Clausura',
+            'organization_name' => 'Asociación Norte',
+            'official_publisher_label' => 'Prensa Liga',
+            'general_points_scheme' => '100, 75, 50',
+            'participant_document_label' => 'Ficha médica',
+            'team_label_singular' => 'Club',
+            'team_label_plural' => 'Clubes',
+            'tournament_location' => 'Estadio Central · Noviembre 2026',
+            'tournament_rules_summary' => 'Reglamento oficial de la Liga Regional.',
+            'show_publications' => '0',
+            'allow_team_publications' => '0',
+            'show_general_standings' => '0',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->get(route('public.home'))
+            ->assertOk()
+            ->assertSee('Clubes')
+            ->assertSee('Estadio Central · Noviembre 2026')
+            ->assertDontSee('Novedades del torneo')
+            ->assertDontSee('Tabla general');
+
+        $this->get(route('public.help'))
+            ->assertOk()
+            ->assertSee('Reglamento oficial de la Liga Regional.');
+
+        $this->actingAs($manager)->post(route('publications.store'), [
+            'body' => 'Intento de publicación con módulo desactivado',
+        ])->assertForbidden();
+
+        $this->actingAs($admin)->post(route('admin.disciplines.store'), [
+            'name' => 'Juveniles Sub-20',
+            'competition_mode' => 'points_match',
+            'min_starters' => 5,
+            'max_starters' => 7,
+            'min_substitutes' => 0,
+            'max_substitutes' => 3,
+            'min_age' => 15,
+            'max_age' => 20,
+            'allowed_categories' => 'Juveniles, Cadetes',
+            'category_quotas' => 'Juveniles:2, Cadetes:0-3',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $discipline = Discipline::where('name', 'Juveniles Sub-20')->firstOrFail();
+        $rules = $discipline->rosterRules();
+        $this->assertSame(15, $rules['min_age']);
+        $this->assertSame(20, $rules['max_age']);
+        $this->assertSame(['Juveniles', 'Cadetes'], $rules['allowed_categories']);
+        $this->assertSame('Juveniles:2, Cadetes:0-3', $discipline->formatCategoryQuotas());
     }
 }

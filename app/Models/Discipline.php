@@ -116,7 +116,7 @@ class Discipline extends Model
         ];
     }
 
-    /** @return array{min_starters: int, max_starters: int, min_substitutes: int, max_substitutes: int, min_female_starters: int, min_male_starters: int, required_roles: list<string>, require_photo: bool, require_document: bool} */
+    /** @return array{min_starters: int, max_starters: int, min_substitutes: int, max_substitutes: int, min_female_starters: int, min_male_starters: int, required_roles: list<string>, min_age: ?int, max_age: ?int, allowed_categories: list<string>, category_quotas: list<array{category: string, min: ?int, max: ?int}>, require_photo: bool, require_document: bool} */
     public function rosterRules(): array
     {
         $rules = is_array($this->roster_rules) ? $this->roster_rules : [];
@@ -125,6 +125,30 @@ class Discipline extends Model
             ->filter()
             ->values()
             ->all();
+
+        $allowedCategories = collect($rules['allowed_categories'] ?? [])
+            ->map(static fn (mixed $cat): string => trim((string) $cat))
+            ->filter()
+            ->unique(static fn (string $cat): string => mb_strtolower($cat))
+            ->values()
+            ->all();
+
+        $categoryQuotas = collect($rules['category_quotas'] ?? [])
+            ->filter(static fn (mixed $quota): bool => is_array($quota) && trim((string) ($quota['category'] ?? '')) !== '')
+            ->map(static fn (array $quota): array => [
+                'category' => trim((string) $quota['category']),
+                'min' => isset($quota['min']) && $quota['min'] !== '' && $quota['min'] !== null ? max(0, (int) $quota['min']) : null,
+                'max' => isset($quota['max']) && $quota['max'] !== '' && $quota['max'] !== null ? max(0, (int) $quota['max']) : null,
+            ])
+            ->values()
+            ->all();
+
+        $minAge = isset($rules['min_age']) && $rules['min_age'] !== '' && $rules['min_age'] !== null
+            ? max(1, (int) $rules['min_age'])
+            : null;
+        $maxAge = isset($rules['max_age']) && $rules['max_age'] !== '' && $rules['max_age'] !== null
+            ? max(1, (int) $rules['max_age'])
+            : null;
 
         $minStarters = max(1, (int) ($rules['min_starters'] ?? 5));
         $maxStarters = max($minStarters, (int) ($rules['max_starters'] ?? $minStarters));
@@ -139,8 +163,65 @@ class Discipline extends Model
             'min_female_starters' => max(0, (int) ($rules['min_female_starters'] ?? 0)),
             'min_male_starters' => max(0, (int) ($rules['min_male_starters'] ?? 0)),
             'required_roles' => $roles,
+            'min_age' => $minAge,
+            'max_age' => $maxAge,
+            'allowed_categories' => $allowedCategories,
+            'category_quotas' => $categoryQuotas,
             'require_photo' => (bool) ($rules['require_photo'] ?? false),
             'require_document' => (bool) ($rules['require_document'] ?? false),
         ];
+    }
+
+    public function formatCategoryQuotas(): string
+    {
+        return collect($this->rosterRules()['category_quotas'])
+            ->map(static function (array $quota): string {
+                $min = $quota['min'];
+                $max = $quota['max'];
+                if ($min !== null && $max !== null) {
+                    return $quota['category'].':'.$min.'-'.$max;
+                }
+                if ($min !== null) {
+                    return $quota['category'].':'.$min;
+                }
+                if ($max !== null) {
+                    return $quota['category'].':0-'.$max;
+                }
+
+                return '';
+            })
+            ->filter()
+            ->implode(', ');
+    }
+
+    /** @return list<array{category: string, min: ?int, max: ?int}> */
+    public static function parseCategoryQuotas(?string $raw): array
+    {
+        if ($raw === null || trim($raw) === '') {
+            return [];
+        }
+
+        $quotas = [];
+        foreach (explode(',', $raw) as $part) {
+            $item = trim($part);
+            if ($item === '' || ! str_contains($item, ':')) {
+                continue;
+            }
+
+            [$categoryPart, $rangePart] = array_map('trim', explode(':', $item, 2));
+            if ($categoryPart === '' || $rangePart === '') {
+                continue;
+            }
+
+            if (preg_match('/^(\d+)\s*-\s*(\d+)$/', $rangePart, $m)) {
+                $min = (int) $m[1];
+                $max = max($min, (int) $m[2]);
+                $quotas[] = ['category' => $categoryPart, 'min' => $min, 'max' => $max];
+            } elseif (ctype_digit($rangePart)) {
+                $quotas[] = ['category' => $categoryPart, 'min' => (int) $rangePart, 'max' => null];
+            }
+        }
+
+        return $quotas;
     }
 }

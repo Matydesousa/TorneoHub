@@ -23,12 +23,18 @@ class PublicController extends Controller
             ->paginate(10);
 
         $viewer = auth()->user();
-        $canPublish = $viewer !== null;
+        $showPublications = GlobalSetting::showPublications();
+        $allowTeamPublications = GlobalSetting::allowTeamPublications();
+        $showGeneralStandings = GlobalSetting::showGeneralStandings();
+        $canPublish = $viewer !== null && $showPublications && ($viewer->isOperator() || $allowTeamPublications);
         $isOperator = $viewer?->isOperator() ?? false;
         $requireAuthForImages = GlobalSetting::requireAuthForImages();
         $publicationVideosPaused = GlobalSetting::publicationVideosPaused();
         $closedDisciplinesCount = Discipline::where('status', 'closed')->count();
         $totalDisciplinesCount = Discipline::count();
+        $tournamentLocation = GlobalSetting::tournamentLocation();
+        $teamLabelSingular = GlobalSetting::teamLabelSingular();
+        $teamLabelPlural = GlobalSetting::teamLabelPlural();
 
         return view('public.index', compact(
             'teams',
@@ -40,6 +46,12 @@ class PublicController extends Controller
             'publicationVideosPaused',
             'closedDisciplinesCount',
             'totalDisciplinesCount',
+            'showPublications',
+            'allowTeamPublications',
+            'showGeneralStandings',
+            'tournamentLocation',
+            'teamLabelSingular',
+            'teamLabelPlural',
         ));
     }
 
@@ -48,8 +60,9 @@ class PublicController extends Controller
         $teams = Team::orderBy('sort_order')->orderBy('id')->get();
         $disciplines = Discipline::with(['standings.team'])->orderBy('sort_order')->orderBy('id')->get();
         $generalStandings = GeneralStanding::with('team')->orderBy('position')->get();
+        $showGeneralStandings = GlobalSetting::showGeneralStandings();
 
-        return view('public.standings', compact('teams', 'disciplines', 'generalStandings'));
+        return view('public.standings', compact('teams', 'disciplines', 'generalStandings', 'showGeneralStandings'));
     }
 
     public function fixture(Request $request): View
@@ -117,6 +130,11 @@ class PublicController extends Controller
         $requireAuthForImages = GlobalSetting::requireAuthForImages();
         $requireDocument = GlobalSetting::requireParticipantDocument();
         $documentLabel = GlobalSetting::participantDocumentLabel();
+        $tournamentRulesSummary = GlobalSetting::tournamentRulesSummary();
+        $tournamentLocation = GlobalSetting::tournamentLocation();
+        $teamLabelSingular = GlobalSetting::teamLabelSingular();
+        $teamLabelPlural = GlobalSetting::teamLabelPlural();
+        $showGeneralStandings = GlobalSetting::showGeneralStandings();
 
         return view('public.help', compact(
             'disciplines',
@@ -125,6 +143,11 @@ class PublicController extends Controller
             'requireAuthForImages',
             'requireDocument',
             'documentLabel',
+            'tournamentRulesSummary',
+            'tournamentLocation',
+            'teamLabelSingular',
+            'teamLabelPlural',
+            'showGeneralStandings',
         ));
     }
 }

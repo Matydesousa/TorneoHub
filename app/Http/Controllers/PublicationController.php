@@ -24,6 +24,13 @@ class PublicationController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $user = $request->user();
+        abort_unless(
+            GlobalSetting::showPublications() && ($user->isOperator() || GlobalSetting::allowTeamPublications()),
+            403,
+            'Las publicaciones no están habilitadas para tu cuenta en este torneo.'
+        );
+
         $validated = $request->validate([
             'body' => ['nullable', 'string', 'max:3000'],
             'media' => ['nullable', 'array'],

@@ -116,27 +116,27 @@ class GlobalSetting extends Model
 
     public static function themePreset(): string
     {
-        return static::get('theme_preset', 'emerald') ?: 'emerald';
+        return static::get('theme_preset', 'ocean') ?: 'ocean';
     }
 
     public static function themePrimaryColor(): string
     {
-        return static::get('theme_primary_color', '#059669') ?: '#059669';
+        return static::get('theme_primary_color', '#0f766e') ?: '#0f766e';
     }
 
     public static function themeAccentColor(): string
     {
-        return static::get('theme_accent_color', '#f59e0b') ?: '#f59e0b';
+        return static::get('theme_accent_color', '#f97316') ?: '#f97316';
     }
 
     public static function themeHeaderStyle(): string
     {
-        return static::get('theme_header_style', 'glass') ?: 'glass';
+        return static::get('theme_header_style', 'solid') ?: 'solid';
     }
 
     public static function themeHeroStyle(): string
     {
-        return static::get('theme_hero_style', 'split') ?: 'split';
+        return static::get('theme_hero_style', 'banner') ?: 'banner';
     }
 
     public static function themeCardRadius(): string
@@ -147,5 +147,59 @@ class GlobalSetting extends Model
     public static function themeSurfaceStyle(): string
     {
         return static::get('theme_surface_style', 'clean') ?: 'clean';
+    }
+
+    public static function themeLogoIcon(): string
+    {
+        return static::get('theme_logo_icon', 'trophy') ?: 'trophy';
+    }
+
+    public static function themeLogoBgColor(): ?string
+    {
+        $val = static::get('theme_logo_bg_color');
+
+        return $val !== null && $val !== '' ? $val : null;
+    }
+
+    public static function themeLogoFgColor(): ?string
+    {
+        $val = static::get('theme_logo_fg_color');
+
+        return $val !== null && $val !== '' ? $val : null;
+    }
+
+    public static function teamLabelSingular(): string
+    {
+        return static::get('team_label_singular', 'Equipo') ?: 'Equipo';
+    }
+
+    public static function teamLabelPlural(): string
+    {
+        return static::get('team_label_plural', 'Equipos') ?: 'Equipos';
+    }
+
+    public static function tournamentLocation(): string
+    {
+        return static::get('tournament_location', '') ?: '';
+    }
+
+    public static function tournamentRulesSummary(): string
+    {
+        return static::get('tournament_rules_summary', '') ?: '';
+    }
+
+    public static function showPublications(): bool
+    {
+        return static::get('show_publications', '1') === '1';
+    }
+
+    public static function allowTeamPublications(): bool
+    {
+        return static::get('allow_team_publications', '1') === '1';
+    }
+
+    public static function showGeneralStandings(): bool
+    {
+        return static::get('show_general_standings', '1') === '1';
     }
 }

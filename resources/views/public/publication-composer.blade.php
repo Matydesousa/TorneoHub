@@ -1,10 +1,10 @@
 <details id="publication-composer" @if($errors->hasAny(['body', 'media', 'media.*', 'media_descriptions.*'])) open @endif class="mt-4" x-data="publicationComposer()" @toggle="if ($el.open) $nextTick(() => resizePublicationText($refs.body))">
-    <summary class="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">
+    <summary class="inline-flex items-center gap-2 rounded-lg bg-brand-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-900">
         Crear publicación
         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path stroke-linecap="round" d="M10 4v12M4 10h12"/></svg>
     </summary>
 
-    <form method="POST" action="{{ route('publications.store') }}" enctype="multipart/form-data" @submit="if (!prepareSubmit()) $event.preventDefault()" class="th-card mt-3 border border-slate-200/80 bg-white p-5 shadow-sm">
+    <form method="POST" action="{{ route('publications.store') }}" enctype="multipart/form-data" @submit="if (!prepareSubmit()) $event.preventDefault()" class="th-card mt-3 border border-slate-200 bg-white p-5">
         @csrf
         <label for="publication-body" class="block text-sm font-semibold text-slate-800">Compartir una novedad (texto opcional)</label>
         <textarea id="publication-body" x-ref="body" name="body" maxlength="3000" rows="4" @input="resizePublicationText($el)" class="mt-2 min-h-32 max-h-96 w-full resize-none overflow-y-auto rounded-xl border-slate-300 text-sm" placeholder="¿Qué está pasando en el torneo?">{{ old('body') }}</textarea>
@@ -13,7 +13,7 @@
             <div @dragenter.prevent="dragActive = true" @dragover.prevent="dragActive = true" @dragleave.prevent="dragActive = false" @drop.prevent="dragActive = false; addFiles($event.dataTransfer.files)" :class="dragActive ? 'border-brand-600 bg-brand-50' : 'border-slate-300 bg-slate-50/70'" class="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-5 text-center">
                 <p class="text-sm font-semibold text-slate-900" x-text="files.length ? 'Agregar más fotos o videos' : 'Agregar fotos o videos (opcional)'"></p>
                 <p class="text-xs text-slate-500">JPG, PNG, WEBP (hasta 10 MB c/u) o MP4/WEBM (hasta 50 MB c/u). Máximo total 150 MB.</p>
-                <button type="button" :disabled="isProcessing || isSubmitting" @click="$refs.mediaInput.click()" class="rounded-xl border border-brand-600 bg-white px-4 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-50">Elegir archivos</button>
+                <button type="button" :disabled="isProcessing || isSubmitting" @click="$refs.mediaInput.click()" class="rounded-lg border border-brand-800 bg-white px-4 py-2 text-xs font-semibold text-brand-800 hover:bg-brand-50">Elegir archivos</button>
                 <input x-ref="mediaInput" type="file" name="media[]" multiple accept=".jpg,.jpeg,.png,.webp,.mp4,.webm" @change="addFiles($event.target.files)" class="sr-only">
             </div>
 
@@ -45,7 +45,7 @@
         </div>
 
         <div class="mt-4 flex justify-end border-t border-slate-100 pt-4">
-            <button type="submit" :disabled="isSubmitting || isProcessing" class="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 disabled:opacity-60">Publicar</button>
+            <button type="submit" :disabled="isSubmitting || isProcessing" class="rounded-lg bg-brand-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-900 disabled:opacity-60">Publicar</button>
         </div>
     </form>
 </details>

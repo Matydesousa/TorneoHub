@@ -73,6 +73,52 @@ class RosterValidationService
             }
         }
 
+        if ($rules['min_age'] !== null || $rules['max_age'] !== null) {
+            $missingBirthDate = $participants->filter(static fn (Participant $participant): bool => $participant->birth_date === null)->count();
+            if ($missingBirthDate > 0) {
+                $errors[] = $missingBirthDate.' participante(s) sin fecha de nacimiento cargada (necesaria para validar la edad).';
+            }
+
+            if ($rules['min_age'] !== null) {
+                $underAge = $participants->filter(static fn (Participant $participant): bool => $participant->birth_date !== null && $participant->birth_date->age < $rules['min_age'])->count();
+                if ($underAge > 0) {
+                    $errors[] = $underAge.' participante(s) no alcanzan la edad mínima de '.$rules['min_age'].' años.';
+                }
+            }
+
+            if ($rules['max_age'] !== null) {
+                $overAge = $participants->filter(static fn (Participant $participant): bool => $participant->birth_date !== null && $participant->birth_date->age > $rules['max_age'])->count();
+                if ($overAge > 0) {
+                    $errors[] = $overAge.' participante(s) superan la edad máxima de '.$rules['max_age'].' años.';
+                }
+            }
+        }
+
+        if ($rules['allowed_categories'] !== []) {
+            $allowedLower = array_map(static fn (string $cat): string => mb_strtolower($cat), $rules['allowed_categories']);
+            $invalidCategories = $participants->filter(static function (Participant $participant) use ($allowedLower): bool {
+                $cat = mb_strtolower(trim((string) $participant->category));
+
+                return $cat === '' || ! in_array($cat, $allowedLower, true);
+            })->count();
+
+            if ($invalidCategories > 0) {
+                $errors[] = $invalidCategories.' participante(s) no tienen una categoría válida ('.implode(', ', $rules['allowed_categories']).').';
+            }
+        }
+
+        foreach ($rules['category_quotas'] as $quota) {
+            $targetLower = mb_strtolower($quota['category']);
+            $count = $starters->filter(static fn (Roster $entry): bool => mb_strtolower(trim((string) $entry->participant?->category)) === $targetLower)->count();
+
+            if ($quota['min'] !== null && $count < $quota['min']) {
+                $errors[] = 'Se requieren al menos '.$quota['min'].' titular(es) de categoría '.$quota['category'].' (actualmente '.$count.').';
+            }
+            if ($quota['max'] !== null && $count > $quota['max']) {
+                $errors[] = 'El máximo de titulares de categoría '.$quota['category'].' es '.$quota['max'].' (actualmente '.$count.').';
+            }
+        }
+
         if ($rules['require_photo']) {
             $missingPhotos = $participants->filter(fn (Participant $participant): bool => ! $this->mediaStorage->hasReference($participant->photo_path))->count();
             if ($missingPhotos > 0) {

@@ -5,7 +5,7 @@
     $awayColor = $match->awayTeam?->color ?: '#64748b';
     $rules = $activeDiscipline->scoringRules();
 @endphp
-<article class="th-card border border-slate-200/80 bg-white p-5 shadow-sm">
+<article class="th-card border border-slate-200 bg-white p-5">
     <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
         <span class="font-semibold">{{ $match->stageLabel() }}</span>
         <span @class([
@@ -23,7 +23,7 @@
             <span class="truncate text-sm font-bold text-slate-900 sm:text-base">{{ $homeName }}</span>
         </div>
 
-        <span class="tabular-nums shrink-0 rounded-xl bg-slate-900 px-3.5 py-2 text-base font-extrabold text-white">
+        <span class="tabular-nums shrink-0 rounded-lg bg-brand-900 px-3.5 py-2 text-base font-extrabold text-white">
             @if($activeDiscipline->isWinnerOnly())
                 @if($match->winnerTeam)
                     <span class="text-xs">Ganó {{ $match->winnerTeam->short_name }}</span>
@@ -149,7 +149,7 @@
                 </label>
 
                 <div class="sm:col-span-3">
-                    <button class="rounded-xl bg-brand-600 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-700">Guardar cambios</button>
+                    <button class="rounded-lg bg-brand-800 px-4 py-2 text-xs font-semibold text-white hover:bg-brand-900">Guardar cambios</button>
                 </div>
             </form>
 

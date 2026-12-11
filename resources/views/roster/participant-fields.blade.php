@@ -19,8 +19,23 @@
             <option value="X" @selected($participant?->gender === 'X')>Otro / No binario</option>
         </select>
     </label>
+    @php
+        $disciplineRules = isset($discipline) ? $discipline->rosterRules() : [];
+        $suggestedCategories = collect($disciplineRules['allowed_categories'] ?? [])
+            ->merge(collect($disciplineRules['category_quotas'] ?? [])->pluck('category'))
+            ->filter()
+            ->unique(static fn (string $c): string => mb_strtolower($c))
+            ->values();
+    @endphp
     <label for="{{ $formPrefix }}-category" class="text-xs">Categoría (opcional)
-        <input id="{{ $formPrefix }}-category" type="text" name="category" value="{{ $participant?->category }}" maxlength="80" placeholder="Ej.: Mayores, Sub-20..." class="mt-1 w-full rounded-lg border-slate-300 text-sm">
+        <input id="{{ $formPrefix }}-category" type="text" name="category" value="{{ $participant?->category }}" maxlength="80" @if($suggestedCategories->isNotEmpty()) list="{{ $formPrefix }}-categories" @endif placeholder="{{ $suggestedCategories->isNotEmpty() ? $suggestedCategories->implode(', ') : 'Ej.: Mayores, Sub-20...' }}" class="mt-1 w-full rounded-lg border-slate-300 text-sm">
+        @if($suggestedCategories->isNotEmpty())
+            <datalist id="{{ $formPrefix }}-categories">
+                @foreach($suggestedCategories as $cat)
+                    <option value="{{ $cat }}"></option>
+                @endforeach
+            </datalist>
+        @endif
     </label>
     <label for="{{ $formPrefix }}-is_starter" class="text-xs">Condición en el plantel *
         <select id="{{ $formPrefix }}-is_starter" name="is_starter" class="mt-1 w-full rounded-lg border-slate-300 text-sm">

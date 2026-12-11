@@ -8,6 +8,7 @@ use App\Services\StandingCalculatorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class DisciplineAdminController extends Controller
 {
@@ -116,6 +117,10 @@ class DisciplineAdminController extends Controller
             'min_female_starters' => ['nullable', 'integer', 'min:0', 'max:100'],
             'min_male_starters' => ['nullable', 'integer', 'min:0', 'max:100'],
             'required_roles' => ['nullable', 'string', 'max:255'],
+            'min_age' => ['nullable', 'integer', 'min:1', 'max:120'],
+            'max_age' => ['nullable', 'integer', 'min:1', 'max:120', Rule::when($request->filled('min_age'), ['gte:min_age'])],
+            'allowed_categories' => ['nullable', 'string', 'max:500'],
+            'category_quotas' => ['nullable', 'string', 'max:500'],
             'require_photo' => ['nullable', 'boolean'],
             'require_document' => ['nullable', 'boolean'],
         ]);
@@ -144,6 +149,13 @@ class DisciplineAdminController extends Controller
             ->values()
             ->all();
 
+        $allowedCategories = collect(explode(',', (string) $request->input('allowed_categories', '')))
+            ->map(static fn (string $cat): string => trim($cat))
+            ->filter()
+            ->unique(static fn (string $cat): string => mb_strtolower($cat))
+            ->values()
+            ->all();
+
         return [
             'min_starters' => $request->integer('min_starters', 5),
             'max_starters' => $request->integer('max_starters', 11),
@@ -152,6 +164,10 @@ class DisciplineAdminController extends Controller
             'min_female_starters' => max(0, $request->integer('min_female_starters', 0)),
             'min_male_starters' => max(0, $request->integer('min_male_starters', 0)),
             'required_roles' => $roles,
+            'min_age' => $request->filled('min_age') ? $request->integer('min_age') : null,
+            'max_age' => $request->filled('max_age') ? $request->integer('max_age') : null,
+            'allowed_categories' => $allowedCategories,
+            'category_quotas' => Discipline::parseCategoryQuotas($request->input('category_quotas')),
             'require_photo' => $request->boolean('require_photo'),
             'require_document' => $request->boolean('require_document'),
         ];
